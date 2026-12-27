@@ -51,6 +51,7 @@ h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balan
 .chip .num{margin-inline-start:6px;opacity:.8}
 select{min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
 .focus{margin:4px 0 10px;padding:10px 14px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--red);font-size:15px}.focus:empty{display:none}.focus b{color:var(--red)}
+.inst-steps{margin:8px 0;padding-inline-start:1.4em}.inst-steps li{margin-bottom:6px}.inst-btn{font:inherit;font-weight:700;background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 18px;cursor:pointer;margin:6px 0}.inst-other{margin-top:8px}.inst-other summary{font-weight:500;color:inherit;font-size:.95em}.inst-url{word-break:break-all;font-weight:700}
 .exam{margin:0 0 12px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}.exam summary{cursor:pointer;font-weight:700;color:var(--red);min-height:28px}.exam ul{margin:8px 0;padding-inline-start:1.2em}.exam li{margin-bottom:4px}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:6px}
 .rgrid h4{margin:4px 0;font-size:16px}.rgrid textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px;resize:vertical}
@@ -67,9 +68,10 @@ footer p{margin:8px 0 0}
 </style>
 <header>
   <h1>ITPM 期末練習</h1>
-  <p class="byline">作者：王永珍　學號 115453011　・　版本 v12-18f（PWA）</p>
+  <p class="byline">作者：王永珍　學號 115453011　・　程式 v12-18i（PWA）　・　題庫 <span id="bankVer">—</span></p>
   <div class="disc" role="note"><b>免責聲明</b>：本練習題目由學生依上課教材自行整理，<b>不是正式考題</b>，也不代表老師的出題內容，僅供練習與參考使用。使用者仍需研讀老師的上課教材，準備考試請以教材與老師公告為準。</div>
   <p class="sub">題庫 <span class="num" id="total"></span> 題，每個主題至少 45 題（各 10 題以上猴子頁），另含老師上課強調的重點。每次出題會依你的作答紀錄加權：較弱的主題與觀念出現得多；同一題答對越多次，越少出現。做完會產生檢討報告。按鍵：A–F 作答（是非題也可按 O／X），Enter 送出／下一題。</p>
+  <details class="exam" id="inst" hidden><summary>📲 安裝成 App（加入主畫面、可離線使用）</summary><div id="instBody"></div></details>
   <details class="exam"><summary>期末考資訊與複習順序</summary><ul><li><b>時間</b>：12/18 19:00–20:50；12/25 前在 E-class 公布個人成績</li><li><b>題型</b>：是非題與選擇題，共 40 題、每題 2.5 分；選擇題有複選，<b>不倒扣</b></li><li><b>語言</b>：以中文為主，必要時附英文；縮寫會附全名（例如 PO＝Product Owner）</li><li><b>規則</b>：Closed Book、不用計算機（數字可心算），會提供空白紙計算；手機收起來</li><li><b>計算</b>：只考 CPI／SPI、風險曝光值（Risk Exposure＝機率 × 影響），以及 PERT 推算關鍵路徑與寬放時間（Slack），都以選擇題作答、不用寫過程；<b>FP 計算不考</b></li><li><b>複習順序</b>：猴子頁（越大隻越會考）→ RE、CPI、SPI → PERT、要徑、寬放 → 其他投影片</li></ul><p class="muted">依老師上課教材為考試範圍。</p></details>
   <details class="exam" id="cus"><summary>自訂題目 <span id="cusBadge" class="num"></span></summary>
     <p id="cusInfo"></p>
@@ -871,7 +873,62 @@ recInfo();
 start();
 }
 </script>
-<div id="swUpd" style="display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#2b2d33;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer">有新版題庫，點這裡更新</div>
+<script>
+(function(){
+  const SITE="https://rogwang99.github.io/itpm_exam/";
+  const box=document.getElementById("inst"),body=document.getElementById("instBody");if(!box)return;
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+  if(standalone)return;
+  const ua=navigator.userAgent,web=/^https?:$/.test(location.protocol);
+  let framed=false;try{framed=window.top!==window.self}catch(e){framed=true}
+  const iOS=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const iPad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const android=/Android/.test(ua),iosOther=iOS&&/CriOS|FxiOS|EdgiOS/.test(ua);
+  const macSafari=!iOS&&/Macintosh/.test(ua)&&/Safari/.test(ua)&&!/Chrome|Chromium|Edg|Firefox/.test(ua);
+  const firefox=/Firefox|FxiOS/.test(ua);
+  const ol=a=>'<ol class="inst-steps">'+a.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
+  const G={
+    ios:["用 <b>Safari</b> 打開本網址。",`按${iPad?"上方網址列旁":"畫面<b>下方</b>中間"}的「<b>分享</b>」圖示（方框加向上箭頭）。`,"往下找「<b>加入主畫面</b>」；沒看到的話，滑到最下面點「編輯動作」把它加進來。","右上角按「<b>新增</b>」，主畫面就會出現「ITPM 練習」圖示。"],
+    iosChrome:["用 <b>Chrome</b> 打開本網址。","按網址列右邊的「<b>分享</b>」圖示（方框加向上箭頭）。","選「<b>加入主畫面</b>」；沒看到的話，往下滑或點「更多」找找看。","右上角按「<b>新增</b>」，主畫面就會出現「ITPM 練習」圖示。"],
+    android:["用 <b>Chrome</b> 打開本網址。","按右上角「<b>⋮</b>」選單。","選「<b>安裝應用程式</b>」或「<b>加到主畫面</b>」，再按「安裝」。"],
+    desktop:["用 <b>Chrome</b> 或 <b>Edge</b> 打開本網址。","按網址列最右邊的「<b>安裝</b>」圖示（螢幕加向下箭頭）；或從右上角「⋮／⋯」選單選「<b>安裝 ITPM 期末練習</b>」。","按「安裝」後，就會變成獨立視窗的 App，可從 Dock 或開始選單開啟。"],
+    mac:["在 Safari 上方選單點「<b>檔案</b>」→「<b>加入 Dock</b>」（需 macOS Sonoma 以上）。","按「加入」，Dock 上就會出現「ITPM 練習」。"]
+  };
+  let main="",key="";
+  if(!web||framed){
+    main=`<p>要安裝成 App，請先用瀏覽器打開網址：<br><a class="inst-url" href="${SITE}" target="_blank" rel="noopener">${SITE}</a></p><p class="muted">目前開啟的方式（本機檔案或嵌在其他頁面裡）無法直接安裝。用網址打開後，這裡會顯示你裝置的安裝步驟。</p>`;
+  }else if(iOS&&/CriOS/.test(ua)){key="iosChrome";main="<p>你用的是 "+(iPad?"iPad":"iPhone")+" 的 Chrome，照這幾步就能安裝：</p>"+ol(G.iosChrome)+'<p class="muted">如果 Chrome 找不到「加入主畫面」，請先把 iOS 與 Chrome 更新到最新版，或改用 Safari。</p>';}
+  else if(iOS){key="ios";main=(iosOther?'<p>你用的瀏覽器可能沒有「加入主畫面」，建議改用 Safari 或 Chrome 打開本網址：</p>':'<p>你用的是 '+(iPad?"iPad":"iPhone")+"，照這幾步就能安裝：</p>")+ol(G.ios);}
+  else if(android){key="android";main='<p>你用的是 Android：</p><div id="instNow"></div>'+ol(G.android);}
+  else if(macSafari){key="mac";main="<p>你用的是 Mac 的 Safari：</p>"+ol(G.mac)+'<p class="muted">也可以改用 Chrome 或 Edge 安裝。</p>';}
+  else if(firefox){main="<p>Firefox 不支援安裝網頁 App，請改用 <b>Chrome</b> 或 <b>Edge</b> 打開本網址：</p>"+ol(G.desktop);key="desktop";}
+  else{key="desktop";main='<p>你用的是電腦瀏覽器：</p><div id="instNow"></div>'+ol(G.desktop);}
+  const others=[["ios","iPhone／iPad（Safari）"],["iosChrome","iPhone／iPad（Chrome）"],["android","Android（Chrome）"],["desktop","電腦（Chrome／Edge）"],["mac","Mac（Safari）"]].filter(([k])=>k!==key);
+  body.innerHTML=main+'<p class="muted">裝好後從主畫面圖示開啟，就是全螢幕、沒網路也能練習；題庫有新版時會提示「點這裡更新」。各裝置的作答紀錄分開存，可用「作答紀錄：匯出／匯入」搬移。</p><details class="inst-other"><summary>其他裝置的安裝方式</summary>'+others.map(([k,t])=>"<p><b>"+t+"</b></p>"+ol(G[k])).join("")+"</details>";
+  box.hidden=false;
+  try{if(web&&!framed&&!localStorage.getItem("itpm-inst-seen")){box.open=true;localStorage.setItem("itpm-inst-seen","1")}}catch(e){}
+  let dp=null;
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;const n=document.getElementById("instNow");if(n){n.innerHTML='<button class="inst-btn" id="instBtn">一鍵安裝成 App</button>';document.getElementById("instBtn").onclick=async()=>{dp.prompt();const r=await dp.userChoice;if(r.outcome==="accepted")n.innerHTML="<p><b>安裝完成！</b>可以從桌面或主畫面開啟。</p>";dp=null}}});
+  addEventListener("appinstalled",()=>{box.hidden=true});
+})();
+</script>
+<div id="bankToast" style="display:none;position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9998;background:#2f6b4f;color:#fff;padding:10px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;max-width:92vw;text-align:center"></div>
+<script>
+(function(){
+  const v=window.ITPM_BANK_VERSION||"未標示",d=window.ITPM_BANK_DATE||"";
+  const el=document.getElementById("bankVer");if(el)el.textContent=v+(d?"（"+d+"）":"");
+  try{
+    const prev=localStorage.getItem("itpm-bank-ver"),cur=v+"|"+d;
+    if(prev&&prev!==cur){
+      const t=document.getElementById("bankToast"),n=document.getElementById("total");
+      t.textContent="題庫已更新到 "+v+(d?"（"+d+"）":"")+(n&&n.textContent?"，共 "+n.textContent+" 題":"");
+      t.style.display="block";t.onclick=()=>t.style.display="none";setTimeout(()=>t.style.display="none",6000);
+    }
+    localStorage.setItem("itpm-bank-ver",cur);
+  }catch(e){}
+})();
+</script>
+<div id="swUpd" style="display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#2b2d33;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer">有新版程式，點這裡更新</div>
 <script>
 if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
   addEventListener("load",()=>{
@@ -881,7 +938,7 @@ if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
       reg.addEventListener("updatefound",()=>{const w=reg.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)show(w)})});
       setInterval(()=>reg.update(),60*60*1000);
     }).catch(()=>{});
-    let r=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!r){r=true;location.reload()}});
+    const had=!!navigator.serviceWorker.controller;let r=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!r){r=true;location.reload()}});
   });
 }
 </script>

@@ -1,6 +1,7 @@
 // ITPM 期末練習 Service Worker
-// 每次更新題庫或程式時，把 VERSION 改掉，App 就會下載新版。
-const VERSION = "v12-18f";
+// 程式版號：只有改了 index.html（程式）時才需要改這一行。
+// 只更新題庫 bank.js 時不用改，App 連網時會自動抓最新題庫。
+const VERSION = "v12-18i";
 const CACHE = "itpm-" + VERSION;
 const CORE = ["./", "index.html", "bank.js", "manifest.json",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png", "icons/icon-maskable-512.png"];
@@ -21,7 +22,24 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  // 自己網站的檔案：先用快取（離線可用），沒有才上網抓
+  // 題庫 bank.js：有網路先抓最新版（4 秒內），抓不到就用存好的（離線可用）
+  if (url.origin === location.origin && url.pathname.endsWith("/bank.js")) {
+    e.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      try {
+        const res = await Promise.race([
+          fetch(req, {cache: "no-cache"}),
+          new Promise((_, rej) => setTimeout(() => rej("timeout"), 4000))
+        ]);
+        if (res.ok) { cache.put("bank.js", res.clone()); return res; }
+        throw "bad";
+      } catch (err) {
+        return (await cache.match("bank.js")) || fetch(req);
+      }
+    })());
+    return;
+  }
+  // 其他自己網站的檔案（程式、圖示）：先用快取，沒有才上網抓
   if (url.origin === location.origin) {
     e.respondWith(caches.match(req, {ignoreSearch: true}).then(r => r || fetch(req).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
