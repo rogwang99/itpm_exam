@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ITPM 期末練習</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#b8323f">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="ITPM 練習">
+<meta name="claude:search" content="ITPM（IT 專案管理）期末考的互動練習程式，題庫 400 多題，主題 1–10 與軟體籌獲管理特輯各 30 題以上，含單選、複選與每次換數字的計算題。每次重新抽題並打亂選項，作答後立即看詳解，完成後產生檢討報告，分析各主題、猴子頁、題型與觀念的熟練度，並列出錯題與複習建議。版面像一張考試答案卡。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, focused study tool; encouraging, never noisy
+   IDEA: a Taiwanese exam answer card (答案卡) and the teacher's marked-up review sheet that follows it
+   PICTURE: the live answer-card bubble grid; after the round, a graded review report with mastery bars
+   COLOUR and TYPE: white card, answer-card red print, graphite ink; Noto Sans TC + Outfit numerals
+   LAYOUT: settings bar, then card grid + question side by side, stacking under 860px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f1ee,#15181c);--card:light-dark(#ffffff,#1e2228);--ink:light-dark(#1d2228,#e9e6e2);
+--soft:light-dark(#5b636c,#a5adb6);--red:light-dark(#c8223b,#ff6b7f);--redl:light-dark(#f7d9de,#4a2229);
+--line:light-dark(#e6c3c9,#5a3a40);--ok:light-dark(#18794e,#4fd18b);--okl:light-dark(#d8f1e3,#173a2a);
+--mid:light-dark(#b26a00,#ffb547);--midl:light-dark(#fbecd3,#43321a);
+--bad:light-dark(#c8223b,#ff6b7f);--badl:light-dark(#fbe1e5,#47202a);--pen:light-dark(#2b3036,#d7d3cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.num{font-family:Outfit,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:clamp(20px,3vw,36px) max(4vw,16px) 8px;max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--soft);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.bar .lab{font-size:14px;color:var(--soft);min-width:3.2em}
+.chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.chip:disabled{opacity:.45;cursor:default}
+#lvBar.off .lab{opacity:.45}
+.hint-off{font-size:.85em;color:var(--muted,#888)}
+.chip .num{margin-inline-start:6px;opacity:.8}
+select{min-height:44px;font:inherit;font-size:16px;padding:8px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.focus{margin:4px 0 10px;padding:10px 14px;border-radius:12px;background:var(--card);border-inline-start:4px solid var(--red);font-size:15px}.focus:empty{display:none}.focus b{color:var(--red)}
+.exam{margin:0 0 12px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px}.exam summary{cursor:pointer;font-weight:700;color:var(--red);min-height:28px}.exam ul{margin:8px 0;padding-inline-start:1.2em}.exam li{margin-bottom:4px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:6px}
+.rgrid h4{margin:4px 0;font-size:16px}.rgrid textarea{width:100%;min-height:96px;font:13px/1.4 ui-monospace,Menlo,monospace;padding:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);margin-top:8px;resize:vertical}
+.rgrid input[type=file]{font-size:14px;max-width:100%;margin-top:4px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn.danger{border-color:var(--bad);color:var(--bad)}.btn.danger.arm{background:var(--bad);color:#fff}
+.msg{margin:10px 0 0;font-weight:700}.msg:empty{display:none}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}
+.byline{margin:-2px 0 10px;color:var(--soft);font-size:14px}
+.disc{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:var(--midl);color:var(--ink);border-inline-start:4px solid var(--mid);font-size:15px;line-height:1.6}
+.disc b{color:var(--mid)}
+footer{max-width:1240px;margin:0 auto;padding:8px max(4vw,16px) 40px;color:var(--soft);font-size:13px;line-height:1.7;border-top:1px solid var(--line)}
+footer p{margin:8px 0 0}
+.go{min-height:44px;padding:8px 18px;border-radius:12px;border:0;background:var(--pen);color:var(--bg);font-weight:700}
+</style>
+<header>
+  <h1>ITPM 期末練習</h1>
+  <p class="byline">作者：王永珍　學號 115453011　・　版本 v12-18f（PWA）</p>
+  <div class="disc" role="note"><b>免責聲明</b>：本練習題目由學生依上課教材自行整理，<b>不是正式考題</b>，也不代表老師的出題內容，僅供練習與參考使用。使用者仍需研讀老師的上課教材，準備考試請以教材與老師公告為準。</div>
+  <p class="sub">題庫 <span class="num" id="total"></span> 題，每個主題至少 45 題（各 10 題以上猴子頁），另含老師上課強調的重點。每次出題會依你的作答紀錄加權：較弱的主題與觀念出現得多；同一題答對越多次，越少出現。做完會產生檢討報告。按鍵：A–F 作答（是非題也可按 O／X），Enter 送出／下一題。</p>
+  <details class="exam"><summary>期末考資訊與複習順序</summary><ul><li><b>時間</b>：12/18 19:00–20:50；12/25 前在 E-class 公布個人成績</li><li><b>題型</b>：是非題與選擇題，共 40 題、每題 2.5 分；選擇題有複選，<b>不倒扣</b></li><li><b>語言</b>：以中文為主，必要時附英文；縮寫會附全名（例如 PO＝Product Owner）</li><li><b>規則</b>：Closed Book、不用計算機（數字可心算），會提供空白紙計算；手機收起來</li><li><b>計算</b>：只考 CPI／SPI、風險曝光值（Risk Exposure＝機率 × 影響），以及 PERT 推算關鍵路徑與寬放時間（Slack），都以選擇題作答、不用寫過程；<b>FP 計算不考</b></li><li><b>複習順序</b>：猴子頁（越大隻越會考）→ RE、CPI、SPI → PERT、要徑、寬放 → 其他投影片</li></ul><p class="muted">依老師上課教材為考試範圍。</p></details>
+  <details class="exam" id="cus"><summary>自訂題目 <span id="cusBadge" class="num"></span></summary>
+    <p id="cusInfo"></p>
+    <ul class="muted" id="cusErr"></ul>
+    <div class="rgrid">
+      <section><h4>1. 取得範本</h4><p class="muted">範本有單選、複選、是非、計算題的範例，都用 # 註解掉；刪掉 # 就會生效。</p>
+        <div class="acts"><button class="btn" id="tplDl" hidden>下載範本 itpm-custom.txt</button><button class="btn" id="tplCp">複製範本文字</button></div></section>
+      <section><h4>2. 編輯題目</h4><p class="muted">用記事本打開 itpm-custom.txt，刪掉範例前面的 #，或照格式寫自己的題目，存檔選 UTF-8。</p></section>
+      <section><h4>3. 選擇檔案載入</h4><p class="muted">選擇 itpm-custom.txt，題目會加入題庫並記在這個瀏覽器裡。修改檔案後要再選一次。</p>
+        <input type="file" id="cusFile" accept=".txt,text/plain">
+        <div class="acts"><button class="btn" id="cusClr">清除自訂題目</button></div></section>
+    </div>
+    <p class="msg" id="cusMsg" role="status"></p>
+  </details>
+  <details class="exam" id="rec"><summary>作答紀錄：匯出／匯入／重設</summary>
+    <p class="muted" id="recInfo"></p>
+    <div class="rgrid">
+      <section><h4>匯出</h4><p class="muted">把目前紀錄變成一段文字，存到記事本或傳給自己，之後可在別台電腦或另一個版本匯入。</p>
+        <div class="acts"><button class="btn" id="expBtn">產生匯出文字</button><button class="btn" id="cpyBtn" disabled>複製</button><button class="btn" id="dlBtn" hidden>下載成檔案</button></div>
+        <textarea id="expTxt" readonly placeholder="按「產生匯出文字」後會出現在這裡"></textarea></section>
+      <section><h4>匯入</h4><p class="muted">貼上之前匯出的文字，或選擇匯出的檔案。</p>
+        <input type="file" id="impFile" accept=".txt,.json,text/plain,application/json">
+        <textarea id="impTxt" placeholder="在這裡貼上匯出文字"></textarea>
+        <div class="acts"><button class="btn main" id="mrgBtn">合併到目前紀錄</button><button class="btn" id="rplBtn">取代目前紀錄</button></div></section>
+      <section><h4>重設</h4><p class="muted">刪除所有作答紀錄、錯題本與練習紀錄，從頭開始。建議先匯出備份。</p>
+        <div class="acts"><button class="btn danger" id="rstBtn">重設所有紀錄</button></div></section>
+    </div>
+    <p class="msg" id="recMsg" role="status"></p>
+  </details>
+  <div class="bar"><span class="lab">範圍</span><span id="scope" style="display:contents"></span><select id="topic" aria-label="依主題練習"></select></div>
+  <div class="bar"><span class="lab">題型</span><span id="kinds" style="display:contents"></span></div>
+  <div class="bar" id="lvBar"><span class="lab">計算難度</span><span id="lvs" style="display:contents"></span></div>
+  <div class="bar"><span class="lab">出題</span><span id="picks" style="display:contents"></span></div>
+  <p class="focus" id="focus"></p>
+  <div class="bar"><span class="lab">題數</span><select id="count" aria-label="每次題數"><option value="10">10 題</option><option value="20" selected>20 題</option><option value="30">30 題</option><option value="40">40 題（模擬考）</option><option value="all">全部</option></select><button class="go" id="again">重新出題</button></div>
+</header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:16px max(4vw,16px) 48px;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.sheet{background:var(--card);border:2px solid var(--red);border-radius:14px;padding:16px;position:sticky;top:12px}
+@media(max-width:860px){.sheet{position:static;order:2}}
+.sheet h2{font-size:15px;margin:0 0 4px;color:var(--red);display:flex;justify-content:space-between}
+.meter{height:8px;border-radius:99px;background:var(--redl);overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;max-height:320px;overflow:auto}
+.cell{display:flex;align-items:center;gap:4px;min-height:36px;padding:2px 4px;border:1px solid var(--line);border-radius:8px;background:none;font-size:13px;justify-content:center}
+.cell .num{color:var(--red);font-weight:700;min-width:1.4em;text-align:right}
+.cell .b{width:14px;height:20px;border:1.5px solid var(--red);border-radius:7px}
+.cell.ok .b{background:var(--ok);border-color:var(--ok)}
+.cell.bad .b{background:var(--bad);border-color:var(--bad)}
+.cell.cur{outline:2.5px solid var(--pen);outline-offset:1px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px;text-align:center}
+.stats div{border-top:1px solid var(--line);padding-top:6px}
+.stats b{display:block;font-size:24px;line-height:1.2}
+.stats span{font-size:13px;color:var(--soft)}
+.rep{width:100%;margin-top:12px;min-height:44px;border-radius:12px;border:1.5px solid var(--red);background:none;color:var(--red);font-weight:700}
+.rep:disabled{opacity:.4;cursor:default}
+.legend{font-size:13px;color:var(--soft);margin:10px 0 0}
+</style>
+<main>
+<aside class="sheet" aria-label="答案卡">
+  <h2><span>答案卡</span><span class="num" id="prog">0 / 0</span></h2>
+  <div class="meter"><i id="bar"></i></div>
+  <div class="grid" id="grid"></div>
+  <div class="stats">
+    <div><b class="num" id="sOk">0</b><span>答對</span></div>
+    <div><b class="num" id="sBad">0</b><span>答錯</span></div>
+    <div><b class="num" id="sRate">–</b><span>正確率</span></div>
+  </div>
+  <button class="rep" id="repBtn">看檢討報告</button>
+  <button class="rep" id="histBtn">練習紀錄與趨勢</button>
+  <p class="legend">綠＝答對，紅＝答錯，點格子可跳題。複選題要全部選對才算對。作答紀錄與錯題本只存在這台裝置的瀏覽器。</p>
+</aside>
+
+<style>
+.qcard{background:var(--card);border-radius:16px;padding:clamp(18px,3vw,32px);border:1px solid var(--line);min-height:440px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--soft);font-size:14px;margin-bottom:10px}
+.tag{padding:2px 10px;border-radius:99px;background:var(--redl);color:var(--red);font-size:13px;font-weight:500}
+.tag.multi{background:var(--pen);color:var(--bg)}
+.qno{font-size:22px;font-weight:700;color:var(--red)}
+.stem{font-size:clamp(18px,2.2vw,21px);font-weight:500;line-height:1.55;margin:0 0 14px}
+.hint{font-size:14px;color:var(--soft);margin:-6px 0 12px;white-space:pre-line}
+.data{border-collapse:collapse;margin:0 0 16px;font-size:15px}
+.data td,.data th{border:1px solid var(--line);padding:6px 14px;text-align:center}
+.data th{background:var(--redl)}
+.choices{display:grid;gap:10px}
+.ch{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:52px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);transition:border-color .15s,background .15s}
+.ch:hover:not(:disabled){border-color:var(--red)}
+.ch .k{flex:none;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--red);color:var(--red);display:grid;place-items:center;font-weight:700}
+.ch.box .k{border-radius:7px}
+.ch[aria-pressed=true]{border-color:var(--pen)}.ch[aria-pressed=true] .k{background:var(--pen);border-color:var(--pen);color:var(--bg)}
+.ch.right{border-color:var(--ok);background:var(--okl)}.ch.right .k{background:var(--ok);border-color:var(--ok);color:#fff}
+.ch.miss{border:1.5px dashed var(--ok)}.ch.miss .k{border-color:var(--ok);color:var(--ok);background:none}
+.ch.wrong{border-color:var(--bad);background:var(--badl)}.ch.wrong .k{background:var(--bad);border-color:var(--bad);color:#fff}
+.ch .note{margin-inline-start:auto;font-size:13px;font-weight:700;white-space:nowrap;padding-inline-start:8px}
+.ch.miss .note{color:var(--ok)}.ch.wrong .note{color:var(--bad)}
+.ch:disabled{cursor:default}
+.fb{margin-top:16px;padding:14px 16px;border-radius:12px}
+.fb.ok{background:var(--okl)}.fb.bad{background:var(--badl)}
+.fb strong{display:block;margin-bottom:4px}
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:18px}
+.btn{min-height:44px;padding:10px 20px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn:disabled{opacity:.4;cursor:default}
+.empty{color:var(--soft);padding:40px 0;text-align:center}
+</style>
+<section class="qcard" id="card" aria-live="polite"><div style="padding:8px 4px;line-height:1.8"><h2 style="color:#c8102e;margin:0 0 8px">⚠️ 考題沒有載入</h2><p>題庫已經內嵌在這個檔案裡，但出題需要瀏覽器執行程式。你現在的開啟方式（例如 iPad「檔案」App 的預覽、LINE／Google Drive／Email 內建預覽）只顯示畫面、不執行程式，所以看不到題目。</p><p><b>iPad 解決方法：</b></p><ol><li>最簡單：用 Safari 打開網頁版連結。</li><li>單檔版：在「檔案」App 長按檔案 →「分享」→ 用可執行網頁的 App 開啟（例如 Documents by Readdle 內建瀏覽器），不要用預覽。</li></ol></div></section>
+</main>
+<footer>
+  <p><b>免責聲明</b>：本練習題目由學生依上課教材自行整理，<b>不是正式考題</b>，也不代表老師的出題內容，僅供練習與參考使用。使用者仍需研讀老師的上課教材，準備考試請以教材與老師公告為準。</p>
+  <p>作者：王永珍（學號 115453011）・ITPM 期末練習</p>
+</footer>
+
+<style>
+.report h2{font-size:clamp(26px,3.5vw,34px);margin:0 0 4px;line-height:1.15}
+.report h3{font-size:19px;margin:28px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--red)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0 4px}
+.seg button{min-height:40px;padding:6px 16px;border:0;background:none}
+.seg button[aria-pressed=true]{background:var(--pen);color:var(--bg)}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin:14px 0 4px}
+.big{font-size:clamp(52px,9vw,80px);font-weight:700;line-height:1}
+.lv{display:inline-block;padding:2px 12px;border-radius:99px;font-size:14px;font-weight:700}
+.lv.g{background:var(--okl);color:var(--ok)}.lv.m{background:var(--midl);color:var(--mid)}.lv.b{background:var(--badl);color:var(--bad)}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 5.5em 4.5em;gap:10px;align-items:center;font-size:15px}
+.row .tr{height:12px;border-radius:99px;background:var(--redl);overflow:hidden}.row .tr i{display:block;height:100%}
+.row .num{text-align:right;white-space:nowrap}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 4.5em 4.2em}.row .tr{grid-column:1/-1;order:5}}
+.weak{display:grid;gap:8px;padding:0;margin:0;list-style:none}
+.weak li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.weak small{color:var(--soft);grid-column:1/-1}
+.todo{padding-inline-start:1.2em;margin:0}.todo li{margin-bottom:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.wq{border-inline-start:3px solid var(--bad);padding:6px 0 6px 14px;margin-bottom:14px}
+.wq p{margin:2px 0}.wq .s{font-weight:500}.wq .y{color:var(--bad)}.wq .c{color:var(--ok)}.wq .e{color:var(--soft);font-size:15px}
+.hist{display:flex;align-items:flex-end;gap:6px;height:90px;padding-top:6px}
+.hist div{flex:1;max-width:28px;background:var(--red);border-radius:4px 4px 0 0;position:relative}
+.hist span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px;color:var(--soft)}
+.muted{color:var(--soft);font-size:14px}
+.row.trend{grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 7.5em 7.8em}.lv{white-space:nowrap}
+.spark{display:flex;align-items:flex-end;gap:3px;height:34px}.spark i{flex:1;max-width:14px;border-radius:3px 3px 0 0}
+@media(max-width:520px){.row.trend{grid-template-columns:minmax(0,1fr) 6.5em 6em}.row.trend .spark{grid-column:1/-1;order:5}}
+.rounds{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.rounds li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:var(--bg)}
+.rounds li p{margin:0}.wq.good{border-inline-start-color:var(--ok)}
+</style>
+
+<script src="bank.js"></script>
+<script type="text/plain" id="tpl">
+## ==================================================================
+## ITPM 期末練習：自訂題目檔（itpm-custom.txt）
+## 作者：王永珍（學號 115453011）
+## 免責聲明：練習題目非正式考題，僅供練習參考，請以老師上課教材為準
+##
+## 使用方式
+##  1. 用記事本等純文字編輯器編輯這個檔案，存檔編碼選 UTF-8
+##  2. 以 # 開頭的行是註解，不會被讀取。把範例每一行最前面的「#」刪掉，就變成可用的題目
+##  3. 在練習頁展開「自訂題目」，按「選擇檔案」選這個檔案，題目就會加入題庫
+##  4. 載入後會記在這個瀏覽器裡，之後打開練習頁都還在
+##  5. 修改這個檔案後，要再按一次「選擇檔案」重新載入才會更新
+##
+## 題目格式（每題以 [單選]、[複選] 或 [是非] 開頭，題與題之間空一行）
+##  主題：1–11（11＝特輯 軟體籌獲管理）；不填則歸到「自訂題目」
+##  猴子頁：是／否（不填＝否）
+##  觀念：檢討報告用來分析弱點的分類名稱，可不填
+##  題目：題目文字（必填）
+##  選項：單選、複選每個選項一行，正確的用 * 開頭、錯誤的用 - 開頭，共 2–6 個
+##        單選題只能有一個 *；複選題可以有多個 *
+##  答案：是非題填「正確」或「錯誤」（也可填 O 或 X）
+##  詳解：答題後顯示的說明，可不填
+##  表格：題目要附表格時使用（例如 PERT 任務表），可不填
+##        「表格:」後面寫欄位名稱，用 | 隔開；下面每一列資料各一行，以 | 開頭
+##        例：表格: 任務 | 前置任務 | 工期（天）
+##            | A | 無 | 4
+##            | B | A | 3
+##  冒號用全形「：」或半形「:」都可以
+## ==================================================================
+
+
+## ---- 範例 1：單選題（屬於主題 6、猴子頁） ----
+# [單選]
+# 主題: 6
+# 猴子頁: 是
+# 觀念: 風險預備金（p.38）
+# 題目: 管理預備金（Management Reserve）由誰動用？
+# * 高階管理階層
+# - 專案經理
+# - 客戶
+# - 開發團隊
+# 詳解: MR 用於未識別的風險，由高層動用，不含在專案成本中。
+
+
+## ---- 範例 2：複選題（屬於主題 10） ----
+# [複選]
+# 主題: 10
+# 觀念: Scrum 四種會議（p.8）
+# 題目: 下列哪些是 Scrum 每個衝刺的面對面會議？（複選）
+# * Sprint Planning 衝刺規劃
+# * Daily Scrum 每日站立會議
+# * Sprint Review 衝刺審查
+# * Retrospective 週期檢討
+# - Kick-off Meeting 啟動會議
+# 詳解: 啟動會議屬於主題 2 的規劃階段。
+
+
+## ---- 範例 3：是非題（答案為「錯誤」） ----
+# [是非]
+# 主題: 4
+# 觀念: 關鍵路徑
+# 題目: 關鍵路徑是網路圖中工期最短的路徑。
+# 答案: 錯誤
+# 詳解: 關鍵路徑是工期最長、寬放（Slack）為 0 的路徑。
+
+
+## ---- 範例 4：是非題（答案為「正確」） ----
+# [是非]
+# 主題: 6
+# 猴子頁: 是
+# 題目: 風險曝光值（Risk Exposure）＝發生機率 × 影響。
+# 答案: 正確
+
+
+## ---- 範例 5：計算題（用單選題的格式出題） ----
+# [單選]
+# 主題: 6
+# 觀念: CPI／SPI 計算
+# 題目: 某專案 PV = 100 萬、EV = 80 萬、AC = 100 萬，CPI 是多少？
+# * 0.8
+# - 1.25
+# - 0.64
+# - 1
+# 詳解: CPI = EV ÷ AC = 80 ÷ 100 = 0.8，小於 1 代表成本超支。
+
+
+## ---- 範例 6：不填主題（歸到「自訂題目」）、6 個選項的複選題 ----
+# [複選]
+# 題目: 下列哪些是 7 種權力來源？（複選）
+# * Legitimate 法定權
+# * Reward 獎賞權
+# * Referent 參照權
+# * Informative 資訊權
+# - Political 政治權
+# - Financial 財務權
+
+## ---- 範例 7：附表格的計算題（PERT 關鍵路徑） ----
+# [單選]
+# 主題: 4
+# 觀念: 關鍵路徑
+# 題目: 依下表（皆為 FS 關係），關鍵路徑上的任務 E 被壓縮了 2 天，專案總工期會變成幾天？
+# 表格: 任務 | 前置任務 | 工期（天）
+# | A | 無 | 4
+# | B | A | 4
+# | C | A | 5
+# | D | B、C | 2
+# | E | C | 6
+# | F | D、E | 6
+# * 19 天
+# - 21 天
+# - 17 天
+# - 15 天
+# 詳解: 路徑 A→C→E→F = 4+5+6+6 = 21 天為關鍵路徑；E 壓縮 2 天後變 19 天，其他路徑 A→C→D→F = 17 天、A→B→D→F = 16 天都較短，所以總工期 19 天。
+
+
+## ---- 在下面寫你自己的題目（不需要 # ） ----
+
+
+</script>
+
+<script>
+{
+const T={1:"主題 1 ITPM 概論",2:"主題 2 醞釀與規劃",3:"主題 3 範圍與 WBS",4:"主題 4 工作與時程",5:"主題 5 成本規劃",6:"主題 6 風險與績效",7:"主題 7 品質管理",8:"主題 8 領導與團隊",9:"主題 9 上線與結案",10:"主題 10 敏捷與 Scrum",11:"特輯 軟體籌獲管理",12:"自訂題目"};
+const KN={s:"單選",m:"複選",c:"計算",t:"是非"};
+// ===== 自訂題目解析 =====
+function hash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function parseCustom(text,src){
+  const out=[],errs=[];if(!text)return{out,errs};
+  let body=String(text).replace(/^\uFEFF/,"");
+  const m=body.match(/ITPM_CUSTOM\(String\.raw`([\s\S]*)`\);?\s*$/);if(m)body=m[1];
+  const lines=body.split(/\r?\n/);let cur=null;
+  const KIND={"單選":"s","複選":"m","是非":"t"};
+  const flush=()=>{if(!cur)return;const c=cur;cur=null;const at=`${src}第 ${c.line} 行的${c.kn}題`;
+    if(!c.s){errs.push(at+"缺少「題目」");return}
+    const t=c.t==null?12:c.t;if(!(t>=1&&t<=12)){errs.push(at+"的「主題」要是 1–11");return}
+    let o,a;
+    if(c.k=="t"){if(c.ans==null){errs.push(at+"缺少「答案：正確／錯誤」");return}o=["○ 正確","✕ 錯誤"];a=[c.ans?0:1]}
+    else{o=c.opts.map(x=>x.v);a=c.opts.map((x,i)=>x.ok?i:-1).filter(i=>i>=0);
+      if(o.length<2||o.length>6){errs.push(at+`要有 2–6 個選項（目前 ${o.length} 個）`);return}
+      if(!a.length){errs.push(at+"沒有標示正確選項（正確的要用 * 開頭）");return}
+      if(c.k=="s"&&a.length>1){errs.push(at+"是單選題，但標了多個 *；若有多個正確答案請改成 [複選]");return}
+      if(new Set(o).size!=o.length){errs.push(at+"有重複的選項");return}}
+    if(c.d&&!c.d.rows.length){errs.push(at+"的「表格」沒有資料列（每列以 | 開頭）");return}
+    out.push({id:"u"+hash(c.k+"|"+c.s),t,m:!!c.m,c:c.c||"自訂題目",k:c.k,s:c.s,o,a,d:c.d||undefined,e:c.k=="t"?((c.ans?"這句話正確。":"這句話錯誤。")+(c.e?" "+c.e:"")):(c.e||""),u:true});
+  };
+  lines.forEach((raw,i)=>{
+    const L=raw.trim();if(!L||L.startsWith("#"))return;
+    const head=L.match(/^\[(單選|複選|是非)\]$/);
+    if(head){flush();cur={k:KIND[head[1]],kn:head[1],line:i+1,opts:[]};return}
+    if(!cur){errs.push(`${src}第 ${i+1} 行不在任何題目裡（每題要以 [單選]、[複選] 或 [是非] 開頭）`);return}
+    const row=L.match(/^[|｜](.*)$/);
+    if(row){if(!cur.d){errs.push(`${src}第 ${i+1} 行：表格資料列前面要先有「表格:」欄位名稱`);return}
+      const cells=row[1].replace(/[|｜]\s*$/,"").split(/[|｜]/).map(x=>x.trim());
+      if(cells.length!=cur.d.head.length){errs.push(`${src}第 ${i+1} 行：表格這一列有 ${cells.length} 格，但欄位名稱有 ${cur.d.head.length} 個`);return}
+      cur.d.rows.push(cells);return}
+    const kv=L.match(/^(主題|猴子頁|觀念|題目|答案|詳解|表格)\s*[:：]\s*(.*)$/);
+    if(kv){const[,k,v]=kv;
+      if(k=="主題")cur.t=parseInt(v,10);else if(k=="猴子頁")cur.m=/^(是|y|yes|1|true)$/i.test(v);
+      else if(k=="觀念")cur.c=v;else if(k=="題目")cur.s=v;else if(k=="表格")cur.d={head:v.replace(/^[|｜]|[|｜]\s*$/g,"").split(/[|｜]/).map(x=>x.trim()),rows:[]};else if(k=="詳解")cur.e=v;
+      else if(k=="答案"){if(/^(正確|對|是|O|T|true|○)$/i.test(v))cur.ans=true;else if(/^(錯誤|錯|非|否|X|F|false|✕)$/i.test(v))cur.ans=false;else errs.push(`${src}第 ${i+1} 行的答案要填「正確」或「錯誤」`)}
+      return}
+    const op=L.match(/^([*\-])\s*(.+)$/);
+    if(op){if(cur.k=="t")errs.push(`${src}第 ${i+1} 行：是非題不用列選項，請改用「答案：正確／錯誤」`);else cur.opts.push({ok:op[1]=="*",v:op[2].trim()});return}
+    errs.push(`${src}第 ${i+1} 行看不懂：「${L.slice(0,30)}」`);
+  });
+  flush();return{out,errs};
+}
+let CUS_MANUAL="";try{CUS_MANUAL=localStorage.getItem("itpm-custom-text")||""}catch(e){}
+const CUS_FILE={out:[],errs:[]},CUS_MAN=parseCustom(CUS_MANUAL,"自訂題目檔 ");
+// 已併入內建題庫的同學補充題：用相同的 id 規則（u＋雜湊）對照，避免自訂題目重複出現
+const IMP_UID={};window.ITPM.BANK.forEach(q=>{if(q.imp)IMP_UID["u"+hash(q.k+"|"+q.s)]=q.id});
+const CUSTOM=[];{const seen=new Set();for(const q of CUS_FILE.out.concat(CUS_MAN.out))if(!seen.has(q.id)&&!IMP_UID[q.id]){seen.add(q.id);CUSTOM.push(q)}}
+const BANK=window.ITPM.BANK.filter(q=>!q.off).concat(CUSTOM),{make}=window.ITPM;const BYID={};BANK.forEach(q=>BYID[q.id]=q);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+// 複選題：每次從同一題的選項中隨機抽一部分，正確答案數量每次不同
+const RI=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const COUNTED=/[0-9一二三四五六七八九十兩]+\s*(?:個|項|種|大|類|位)|哪幾種|哪些屬於投影片列出/;
+function subset(q){
+  const A=q.a.slice(),W=q.o.map((_,i)=>i).filter(i=>!A.includes(i));
+  if(A.length<=3)return; // 正確答案 3 個以下：全部列出，不抽
+  const k=RI(Math.max(2,3-W.length),A.length); // 複選題至少 2 個正確答案
+  const w=RI(Math.max(0,3-k),W.length); // 至少列出 3 個選項
+  if(k==A.length&&w==W.length)return; // 這次剛好全部列出
+  const pickA=shuffle(A).slice(0,k),pickW=shuffle(W).slice(0,w),keep=pickA.concat(pickW).sort((x,y)=>x-y);
+  const full=A.map(i=>q.o[i]);
+  q.o=keep.map(i=>q.o[i]);q.a=keep.map((v,j)=>pickA.includes(v)?j:-1).filter(j=>j>=0);
+  q.sub=1;q.note=k<A.length&&COUNTED.test(q.s)?"※ 本次選項只列出其中一部分，請選出所有屬於的選項（正確答案數量每次不同，也可能全部都對）。":"※ 正確答案數量每次不同，也可能全部都對。";
+  q.e=(q.e?q.e+" ":"")+"（完整的正確項目："+full.join("、")+"）";
+}
+function instance(p){
+  const q=p.k=="c"?(g=>({...g,a:g.a||[0]}))(make(p.g)):{...p,o:p.o.slice(),a:p.a.slice()};
+  Object.assign(q,{id:p.id,t:p.t,m:p.m,c:p.c,kind:p.k=="c"&&q.multi?"m":p.k,calc:p.k=="c",lv:p.lv});
+  if(p.k=="m")subset(q);
+  const idx=p.k=="t"||q.keep?q.o.map((_,i)=>i):shuffle(q.o.map((_,i)=>i));
+  q.o=idx.map(i=>q.o[i]);q.a=idx.map((v,i)=>q.a.includes(v)?i:-1).filter(i=>i>=0);
+  return q;
+}
+
+const KEY="itpm-quiz-v3";
+let store={wrong:{},h:{},log:[],pick:"smart",kinds:["s","m","t","c"]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&s.h)store=Object.assign(store,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+// 把以前用「自訂題目」作答的紀錄，轉到併入內建題庫後的新題號
+function migrateImp(st){let n=0;
+  for(const u in IMP_UID){const id=IMP_UID[u];
+    if(st.h[u]){if(!st.h[id])st.h[id]=st.h[u];else{st.h[id]=[st.h[id][0]+st.h[u][0],st.h[id][1]+st.h[u][1]]}delete st.h[u];n++}
+    if(st.wrong[u]){st.wrong[id]=st.wrong[u];delete st.wrong[u]}}
+  for(const L of st.log||[])for(const it of L.qs||[])if(IMP_UID[it.id])it.id=IMP_UID[it.id];
+  return n}
+if(migrateImp(store))save();
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n};
+const LET="ABCDEF";
+let hsel=null,honlyWrong=false,scope="all",topic="",list=[],pos=0,ans={},picks=new Set(),sid=0,view="q",rscope="now";
+
+const SCOPES=[["all","全部"],["monkey","🐵 猴子題"],["wrong","錯題本"]].concat(CUSTOM.length?[["custom","✏️ 自訂題"]]:[]);
+const KINDS=[["s","單選"],["m","複選"],["t","是非"],["c","🧮 計算"]];
+if(!Array.isArray(store.kinds)||!store.kinds.length)store.kinds=["s","m","t","c"];
+const PICKS=[["smart","依弱點加權"],["rand","完全隨機"]];
+function stats(){
+  const t={},c={};
+  for(const[id,[n,ok]]of Object.entries(store.h)){const q=BYID[id];if(!q)continue;
+    (t[q.t]??={n:0,ok:0}).n+=n;t[q.t].ok+=ok;const k=q.t+"|"+q.c;(c[k]??={n:0,ok:0}).n+=n;c[k].ok+=ok}
+  return{t,c};
+}
+// 權重：基本 1；主題越弱、觀念越弱、在錯題本內、還沒做過 → 加權。
+// 同一題答對越多次越少出現：乘上 0.6^淨答對次數（淨答對＝答對次數 − 2×答錯次數），最低保留 5%。
+function weight(q,S){
+  let w=1;const tt=S.t[q.t],cc=S.c[q.t+"|"+q.c],h=store.h[q.id];
+  if(tt&&tt.n>=2)w+=4*(1-tt.ok/tt.n);
+  if(cc&&cc.n>=1)w+=3*(1-cc.ok/cc.n);
+  if(store.wrong[q.id])w+=2;
+  if(!h)w+=0.5;else{const net=h[1]-2*(h[0]-h[1]);if(net>0)w*=Math.max(0.05,0.6**net)}
+  return w;
+}
+function draw(arr,n){
+  if(store.pick!="smart"||!Object.keys(store.h).length)return shuffle(arr).slice(0,n);
+  const S=stats();
+  return shuffle(arr.map(q=>({q,k:Math.random()**(1/weight(q,S))})).sort((a,b)=>b.k-a.k).slice(0,n).map(x=>x.q));
+}
+function focusLine(){
+  const f=$("focus");f.textContent="";
+  if(skipMode()){const n=baseFiltered().filter(allOk).length,m=SKIPS.find(x=>x[0]==skipMode());f.append(el("b",null,m[1]+"："),`這個範圍有 ${n} 題已達標準（${m[2]}），本輪不出；剩 ${filtered().length} 題可出。`);if(store.pick=="smart")f.append(el("br"))}
+  if(store.pick!="smart")return;
+  if(!Object.keys(store.h).length){f.append("還沒有作答紀錄，這一輪先平均出題。做完後下一輪會開始依你的弱點加權。");return}
+  const S=stats(),weak=Object.entries(S.t).filter(([,v])=>v.n>=3&&v.ok/v.n<0.8).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).slice(0,3);
+  const wc=Object.entries(S.c).filter(([,v])=>v.ok<v.n).sort((a,b)=>a[1].ok/a[1].n-b[1].ok/b[1].n).slice(0,3);
+  const fromWeak=list.filter(q=>weak.some(([k])=>k==q.t)).length;
+  if(!weak.length&&!wc.length){f.append("目前各主題都在 80% 以上，這一輪以還沒做過的題目為主。");return}
+  f.append(el("b",null,"本輪加重練習："));
+  f.append([...weak.map(([k,v])=>`${T[k].split(" ").slice(0,2).join(" ")}（${Math.round(v.ok/v.n*100)}%）`),...wc.map(([k])=>`「${k.split("|")[1]}」`)].join("、"));
+  if(weak.length)f.append(`。這 ${list.length} 題中有 ${fromWeak} 題來自較弱的主題；答錯過的題目也會再出現。`);
+}
+// 排除已熟練的題目（計算題每次數字不同，不排除）
+//  ok3：出過 3 次以上且全對
+//  master：錯 0 次需答對 3 次、錯 1 次需答對 4 次、錯 2 次需答對 5 次（錯 k 次需答對 3+k 次）
+const SKIPS=[["ok3","排除全對 3 次以上","已經出過 3 次以上、而且每次都答對的題目不再出"],["master","依答對次數排除","全對 3 次、錯 1 次＋對 4 次、錯 2 次＋對 5 次（錯 k 次＋對 3+k 次）就不再出"]];
+const skipMode=()=>store.skip||(store.skipOk?"ok3":"");
+const allOk=q=>{const h=store.h[q.id],m=skipMode();if(!m||q.k=="c"||!h)return false;const ok=h[1],bad=h[0]-h[1];
+  return m=="ok3"?bad==0&&ok>=3:ok>=3+bad};
+const LVS=[["b","基礎"],["m","中階"],["a","進階"]],LVN={b:"基礎",m:"中階",a:"進階"};
+const lvsOf=()=>Array.isArray(store.lvs)&&store.lvs.length?store.lvs:["b","m","a"];
+const baseFiltered=()=>BANK.filter(q=>(!topic||q.t==topic)&&(scope!="monkey"||q.m)&&(scope!="custom"||q.u)&&(scope!="wrong"||store.wrong[q.id])&&store.kinds.includes(q.k)&&(q.k!="c"||lvsOf().includes(q.lv||"m")));
+const filtered=()=>baseFiltered().filter(q=>!allOk(q));
+function chips(box,items,cur,set,count){
+  box.textContent="";
+  for(const[k,lab]of items){const b=el("button","chip",lab);b.setAttribute("aria-pressed",cur()==k);if(count)b.append(el("span","num",count(k)));b.onclick=()=>{set(k);start()};box.append(b)}
+}
+function renderBars(){
+  chips($("scope"),SCOPES,()=>scope,k=>scope=k,k=>{const ok=q=>(!topic||q.t==topic)&&store.kinds.includes(q.k)&&(q.k!="c"||lvsOf().includes(q.lv||"m"));return BANK.filter(q=>ok(q)&&(k=="all"||(k=="monkey"&&q.m)||(k=="custom"&&q.u)||(k=="wrong"&&store.wrong[q.id]))).length});
+  const kb=$("kinds");kb.textContent="";
+  for(const[k,lab]of KINDS){const b=el("button","chip tog",(store.kinds.includes(k)?"☑ ":"☐ ")+lab);b.setAttribute("aria-pressed",store.kinds.includes(k));
+    b.append(el("span","num",BANK.filter(q=>q.k==k).length));
+    b.onclick=()=>{const on=store.kinds.includes(k);if(on&&store.kinds.length==1){$("focus").textContent="至少要保留一種題型。";return}
+      store.kinds=on?store.kinds.filter(x=>x!=k):store.kinds.concat(k);save();start()};kb.append(b)}
+  const all=el("button","chip","全選");all.disabled=store.kinds.length==4;all.onclick=()=>{store.kinds=["s","m","t","c"];save();start()};kb.append(all);
+  const lb=$("lvs");lb.textContent="";const cOn=store.kinds.includes("c");$("lvBar").classList.toggle("off",!cOn);
+  for(const[k,lab]of LVS){const on=lvsOf().includes(k),b=el("button","chip tog",(on&&cOn?"☑ ":"☐ ")+lab);b.setAttribute("aria-pressed",on&&cOn);b.disabled=!cOn;
+    b.append(el("span","num",BANK.filter(q=>q.k=="c"&&(q.lv||"m")==k&&(!topic||q.t==topic)).length));
+    b.onclick=()=>{if(!cOn)return;const cur=lvsOf();if(on&&cur.length==1){$("focus").textContent="計算難度至少要保留一種。";return}store.lvs=on?cur.filter(x=>x!=k):cur.concat(k);save();start()};lb.append(b)}
+  chips($("picks"),PICKS,()=>store.pick,k=>{store.pick=k;save()});
+  for(const[k,lab,tip]of SKIPS){const on=skipMode()==k;
+    const sk=el("button","chip tog",(on?"☑ ":"☐ ")+lab);sk.setAttribute("aria-pressed",on);sk.title=tip+"（計算題數字每次不同，仍會出）";
+    if(on)sk.append(el("span","num",baseFiltered().filter(allOk).length));
+    sk.onclick=()=>{store.skip=on?"":k;delete store.skipOk;save();start()};$("picks").append(sk)}
+  if(!cOn)lb.append(el("span","hint-off","（題型未勾選計算，難度不適用）"));
+}
+$("total").textContent=BANK.length;
+const sel=$("topic");
+sel.append(new Option("全部主題",""));
+for(const k in T){const n=BANK.filter(q=>q.t==k).length;if(n)sel.append(new Option(`${T[k]}（${n}）`,k))}
+sel.onchange=()=>{topic=sel.value;start()};
+$("count").onchange=start;$("again").onclick=start;
+$("histBtn").onclick=()=>{view="h";hsel=null;renderGrid();renderCard();$("card").scrollIntoView({block:"nearest"})};
+$("repBtn").onclick=()=>{view="r";rscope=Object.keys(ans).length?"now":"all";renderCard()};
+
+function start(){
+  {const F=filtered(),cv=$("count").value;list=draw(F,cv=="all"?F.length:+cv).map(instance);}
+  pos=0;ans={};picks=new Set();sid=Date.now();view="q";
+  renderBars();focusLine();renderGrid();renderCard();
+}
+const right=(q,a)=>a&&a.length==q.a.length&&a.every(x=>q.a.includes(x));
+function renderGrid(){
+  const g=$("grid");g.textContent="";
+  list.forEach((q,i)=>{
+    const r=ans[i];
+    const b=el("button","cell"+(r==null?"":right(q,r)?" ok":" bad")+(i==pos&&view=="q"?" cur":""));
+    b.append(el("span","num",i+1),el("span","b"));
+    b.setAttribute("aria-label",`第 ${i+1} 題`+(r==null?"，未作答":right(q,r)?"，答對":"，答錯"));
+    b.onclick=()=>{pos=i;picks=new Set();view="q";renderGrid();renderCard()};
+    g.append(b);
+  });
+  const done=Object.keys(ans).length,ok=list.filter((q,i)=>ans[i]&&right(q,ans[i])).length;
+  $("prog").textContent=`${done} / ${list.length}`;
+  $("bar").style.width=list.length?done/list.length*100+"%":"0";
+  $("sOk").textContent=ok;$("sBad").textContent=done-ok;
+  $("sRate").textContent=done?Math.round(ok/done*100)+"%":"–";
+  $("repBtn").disabled=!done&&!Object.keys(store.h).length;$("histBtn").disabled=!store.log.length;
+}
+function renderCard(){view=="r"?renderReport():view=="h"?renderHistory():renderQ()}
+function renderQ(){
+  const c=$("card");c.textContent="";
+  if(!list.length){c.append(el("p","empty",scope=="wrong"?"錯題本是空的。先去練習，答錯的題目會自動收進來。":skipMode()&&baseFiltered().length?"這個範圍的題目你都已經達到熟練標準了！可以取消排除選項，或換個範圍。":"這個範圍沒有題目，換個篩選條件試試。"));return}
+  if(pos>=list.length){view="r";rscope="now";return renderReport()}
+  const q=list[pos],r=ans[pos],multi=q.kind=="m";
+  const meta=el("div","meta");
+  meta.append(el("span","qno num",`第 ${pos+1} 題`),el("span",null,T[q.t]));
+  if(multi)meta.append(el("span","tag multi","複選"));
+  if(q.calc)meta.append(el("span","tag","🧮 計算"+(q.lv?"・"+LVN[q.lv]:"")));
+  if(q.kind=="t")meta.append(el("span","tag multi","是非"));
+  if(q.m)meta.append(el("span","tag","🐵 猴子頁"));
+  if(store.wrong[q.id])meta.append(el("span","tag",`錯過 ${store.wrong[q.id]} 次`));
+  const hq=store.h[q.id];if(hq&&hq[1])meta.append(el("span","tag",`答對過 ${hq[1]} 次`));
+  c.append(meta,el("p","stem",q.s));
+  if(multi&&r==null)c.append(el("p","hint","選出所有正確的選項，再按「送出答案」。全部選對才算對。"+(q.note?"\n"+q.note:"")));
+  if(q.d){
+    const t=el("table","data"),tr=el("tr");q.d.head.forEach(h=>tr.append(el("th",null,h)));t.append(tr);
+    q.d.rows.forEach(row=>{const x=el("tr");row.forEach(v=>x.append(el("td","num",v)));t.append(x)});c.append(t);
+  }
+  const ch=el("div","choices");
+  q.o.forEach((o,i)=>{
+    const b=el("button","ch"+(multi?" box":""));
+    b.append(el("span","k num",LET[i]),el("span",null,o));
+    if(r!=null){
+      b.disabled=true;const isA=q.a.includes(i),chose=r.includes(i);
+      if(isA&&chose)b.classList.add("right");
+      else if(isA){b.classList.add(multi?"miss":"right");if(multi)b.append(el("span","note","漏選"))}
+      else if(chose){b.classList.add("wrong");if(multi)b.append(el("span","note","多選"))}
+    }else if(multi)b.setAttribute("aria-pressed",picks.has(i));
+    b.onclick=()=>multi?toggle(i):submit([i]);
+    ch.append(b);
+  });
+  c.append(ch);
+  if(r!=null){
+    const ok=right(q,r),fb=el("div","fb "+(ok?"ok":"bad"));
+    fb.append(el("strong",null,ok?"答對了！":`答錯了，正確答案是 ${q.a.map(i=>LET[i]).join("、")}。`),el("span",null,q.e||`正確答案：${q.a.map(i=>q.o[i]).join("、")}。`));
+    c.append(fb);
+  }
+  const nav=el("div","nav");
+  const prev=el("button","btn","← 上一題");prev.disabled=pos==0;prev.onclick=()=>go(-1);nav.append(prev);
+  if(multi&&r==null){const s=el("button","btn main","送出答案");s.disabled=!picks.size;s.onclick=()=>submit([...picks]);nav.append(s)}
+  else{const next=el("button","btn main",pos==list.length-1?"看檢討報告":"下一題 →");next.onclick=()=>go(1);nav.append(next)}
+  c.append(nav);
+}
+function toggle(i){if(ans[pos]!=null)return;picks.has(i)?picks.delete(i):picks.add(i);renderQ()}
+function submit(a){
+  const q=list[pos];if(ans[pos]!=null||!a.length)return;
+  ans[pos]=a.sort();picks=new Set();
+  const ok=right(q,a),h=store.h[q.id]||(store.h[q.id]=[0,0]);h[0]++;if(ok)h[1]++;
+  if(ok){if(scope=="wrong"&&store.wrong[q.id])delete store.wrong[q.id]}
+  else store.wrong[q.id]=(store.wrong[q.id]||0)+1;
+  logSession();save();renderBars();renderGrid();renderQ();
+}
+function logSession(){
+  const done=Object.keys(ans).length,ok=list.filter((q,i)=>ans[i]&&right(q,ans[i])).length;
+  const d=new Date(),day=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
+  let L=store.log.find(x=>x.id==sid);if(!L){L={id:sid,d:day};store.log.push(L);store.log=store.log.slice(-50)}
+  L.n=done;L.ok=ok;L.t={};L.qs=[];
+  list.forEach((q,i)=>{const a=ans[i];if(a==null)return;const r=right(q,a)?1:0;
+    (L.t[q.t]??=[0,0])[0]++;L.t[q.t][1]+=r;
+    const it={id:q.id,t:q.t,m:q.m?1:0,ok:r,s:q.s,y:a.map(j=>q.o[j]).join("、"),c:q.a.map(j=>q.o[j]).join("、")};
+    if(q.calc||q.sub)it.e=q.e;L.qs.push(it)});
+}
+function go(d){pos=Math.max(0,Math.min(list.length,pos+d));picks=new Set();view="q";renderGrid();renderCard();$("card").scrollIntoView({block:"nearest"})}
+
+// ===== 檢討報告 =====
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const level=p=>p>=80?["熟練","g"]:p>=60?["尚可","m"]:["需加強","b"];
+const color=p=>p>=80?"var(--ok)":p>=60?"var(--mid)":"var(--bad)";
+function records(){
+  if(rscope=="now")return list.map((q,i)=>ans[i]==null?null:{t:q.t,m:q.m,k:q.calc?"c":q.kind,c:q.c,n:1,ok:right(q,ans[i])?1:0}).filter(Boolean);
+  return Object.entries(store.h).map(([id,[n,ok]])=>{const q=BYID[id];return q&&{t:q.t,m:q.m,k:q.k,c:q.c,n,ok}}).filter(Boolean);
+}
+function group(rs,key){const g={};for(const r of rs){const k=key(r);(g[k]??={n:0,ok:0}).n+=r.n;g[k].ok+=r.ok}return g}
+function rows(box,entries,label){
+  const wrap=el("div","rows");
+  for(const[k,v]of entries){
+    const p=pct(v.ok,v.n),[lv,cl]=level(p),r=el("div","row"),bar=el("div","tr"),i=el("i");
+    i.style.width=p+"%";i.style.background=color(p);bar.append(i);
+    r.append(el("span",null,label(k)),bar,el("span","num",`${v.ok}/${v.n}・${p}%`),el("span","lv "+cl,lv));wrap.append(r);
+  }
+  box.append(wrap);
+}
+function renderReport(){
+  const c=$("card");c.textContent="";renderGrid();
+  const R=el("div","report"),rs=records(),txt=[];
+  R.append(el("h2",null,"檢討報告"));
+  const seg=el("div","seg");
+  for(const[k,lab]of[["now","本次練習"],["all","累積（所有練習）"]]){const b=el("button",null,lab);b.setAttribute("aria-pressed",rscope==k);b.onclick=()=>{rscope=k;renderReport()};seg.append(b)}
+  R.append(seg);
+  if(!rs.length){R.append(el("p","empty",rscope=="now"?"這一輪還沒有作答紀錄。先作答幾題，或切換到「累積」。":"還沒有任何作答紀錄。"));c.append(R);return}
+  const tot=rs.reduce((a,r)=>(a.n+=r.n,a.ok+=r.ok,a),{n:0,ok:0}),P=pct(tot.ok,tot.n),[L,LC]=level(P);
+  const byT=Object.entries(group(rs,r=>r.t)).sort((a,b)=>pct(a[1].ok,a[1].n)-pct(b[1].ok,b[1].n));
+  const byM=group(rs,r=>r.m?"m":"o"),byK=group(rs,r=>r.k);
+  const byC=Object.entries(group(rs,r=>r.t+"|"+r.c)).filter(([,v])=>v.ok<v.n).sort((a,b)=>pct(a[1].ok,a[1].n)-pct(b[1].ok,b[1].n)||(b[1].n-b[1].ok)-(a[1].n-a[1].ok)).slice(0,8);
+  const weakT=byT.filter(([,v])=>pct(v.ok,v.n)<80).slice(0,3);
+
+  const hero=el("div","hero"),big=el("div","big num",P+"%");big.style.color=color(P);
+  const hs=el("div");hs.append(el("span","lv "+LC,L),el("p",null,`${rscope=="now"?"本次":"累積"}作答 ${tot.n} 題，答對 ${tot.ok} 題。`+(weakT.length?`最需要加強的是「${T[weakT[0][0]]}」。`:"各主題都在 80% 以上，維持手感就好。")));
+  hero.append(big,hs);R.append(hero);
+  txt.push(`ITPM 檢討報告（${rscope=="now"?"本次練習":"累積紀錄"}）`,"（本練習題目非正式考題，僅供練習參考；作者：王永珍，學號 115453011）",`整體正確率 ${P}%（${tot.ok}/${tot.n}），${L}`);
+
+  R.append(el("h3",null,"各主題熟練度"));
+  rows(R,byT,k=>T[k]);
+  R.append(el("p","muted","80% 以上＝熟練，60–79%＝尚可，60% 以下＝需加強。由弱到強排列。"));
+  txt.push("","【各主題】",...byT.map(([k,v])=>`${T[k]}：${pct(v.ok,v.n)}%（${v.ok}/${v.n}）${level(pct(v.ok,v.n))[0]}`));
+
+  R.append(el("h3",null,"猴子頁與題型"));
+  rows(R,[["m",byM.m],["o",byM.o]].filter(x=>x[1]),k=>k=="m"?"🐵 猴子頁題":"一般題");
+  const gap=el("div");gap.style.height="10px";R.append(gap);
+  rows(R,["s","m","t","c"].filter(k=>byK[k]).map(k=>[k,byK[k]]),k=>KN[k]+"題");
+  txt.push("","【猴子頁與題型】",...[["🐵 猴子頁題",byM.m],["一般題",byM.o],...["s","m","t","c"].map(k=>[KN[k]+"題",byK[k]])].filter(x=>x[1]).map(([k,v])=>`${k}：${pct(v.ok,v.n)}%（${v.ok}/${v.n}）`));
+
+  R.append(el("h3",null,"需要加強的觀念"));
+  if(byC.length){
+    const ul=el("ul","weak");
+    for(const[k,v]of byC){const[t,cn]=k.split("|"),li=el("li"),p=pct(v.ok,v.n);
+      const s=el("strong",null,cn),n=el("span","num",`${p}%（錯 ${v.n-v.ok} 題）`);n.style.color=color(p);
+      li.append(s,n,el("small",null,`${T[t]}｜複習重點整理的「${T[t].split(" ").slice(0,2).join(" ")}」章節`+(cn.includes("p.")?"，這是猴子頁必考重點":"")));ul.append(li)}
+    R.append(ul);
+    txt.push("","【需要加強的觀念】",...byC.map(([k,v])=>{const[t,cn]=k.split("|");return `${T[t]}｜${cn}：${pct(v.ok,v.n)}%（錯 ${v.n-v.ok} 題）`}));
+  }else R.append(el("p",null,"這個範圍沒有答錯的觀念，很好！"));
+
+  R.append(el("h3",null,"建議下一步"));
+  const todo=el("ol","todo"),tips=[];
+  for(const[k,v]of weakT)tips.push(`「${T[k]}」正確率 ${pct(v.ok,v.n)}%：先回重點整理複習這個主題，再用「依主題練習」把 30 題做一輪。`);
+  if(byM.m&&(pct(byM.m.ok,byM.m.n)<80||(byM.o&&pct(byM.m.ok,byM.m.n)<pct(byM.o.ok,byM.o.n))))tips.push(`猴子頁題正確率 ${pct(byM.m.ok,byM.m.n)}%。這是老師提示的必考重點，建議切換到「🐵 猴子題」專門練習。`);
+  if(byK.m&&pct(byK.m.ok,byK.m.n)<70){
+    let miss=0,extra=0;if(rscope=="now")list.forEach((q,i)=>{if(q.kind=="m"&&ans[i]){miss+=q.a.filter(x=>!ans[i].includes(x)).length;extra+=ans[i].filter(x=>!q.a.includes(x)).length}});
+    tips.push(`複選題正確率 ${pct(byK.m.ok,byK.m.n)}%`+(miss+extra?`（漏選 ${miss} 次、多選 ${extra} 次）`:"")+"。作答時每個選項都單獨判斷對錯，記住全部選對才給分。");
+  }
+  if(byK.c&&pct(byK.c.ok,byK.c.n)<80)tips.push(`計算題正確率 ${pct(byK.c.ok,byK.c.n)}%。把重點整理最後的公式速查背熟，計算題每次換數字，可以多練幾輪。`);
+  const nw=Object.keys(store.wrong).length;if(nw)tips.push(`錯題本目前有 ${nw} 題，考前至少清一輪。`);
+  if(store.pick=="smart"&&weakT.length)tips.push("按「重新出題」時，下一輪會自動多出這些較弱主題與觀念的題目。");
+  if(!tips.length)tips.push("表現很穩定。可以換「40 題（模擬考）」完整計時寫一次。");
+  tips.forEach(t=>todo.append(el("li",null,t)));R.append(todo);
+  txt.push("","【建議下一步】",...tips.map((t,i)=>`${i+1}. ${t}`));
+  const acts=el("div","acts");
+  for(const[k]of weakT.slice(0,2)){const b=el("button","btn main",`練習${T[k].split(" ")[0]} ${T[k].split(" ")[1]}`);b.onclick=()=>{topic=k;sel.value=k;scope="all";store.kinds=["s","m","t","c"];start()};acts.append(b)}
+  const bm=el("button","btn","練習猴子題");bm.onclick=()=>{scope="monkey";topic="";sel.value="";store.kinds=["s","m","t","c"];start()};
+  const bw=el("button","btn","練習錯題本");bw.disabled=!nw;bw.onclick=()=>{scope="wrong";topic="";sel.value="";store.kinds=["s","m","t","c"];start()};
+  const cp=el("button","btn","複製報告文字");cp.onclick=async()=>{try{await navigator.clipboard.writeText(txt.join("\n"));cp.textContent="已複製"}catch(e){cp.textContent="無法複製，請手動選取"}};
+  acts.append(bm,bw,cp);R.append(acts);
+
+  if(rscope=="now"){
+    const wr=list.map((q,i)=>[q,ans[i]]).filter(([q,a])=>a&&!right(q,a));
+    R.append(el("h3",null,`本次錯題回顧（${wr.length} 題）`));
+    if(!wr.length)R.append(el("p",null,"這一輪沒有錯題。"));
+    for(const[q,a]of wr){const w=el("div","wq");
+      w.append(el("p","s",`${T[q.t].split(" ").slice(0,2).join(" ")}${q.m?" 🐵":""}｜${q.s}`),el("p","y","你的答案："+a.map(i=>q.o[i]).join("、")),el("p","c","正確答案："+q.a.map(i=>q.o[i]).join("、")));
+      if(q.e)w.append(el("p","e",q.e));R.append(w);
+      txt.push("",`✗ ${q.s}`,`  你的答案：${a.map(i=>q.o[i]).join("、")}`,`  正確答案：${q.a.map(i=>q.o[i]).join("、")}`);
+    }
+  }else if(store.log.length){
+    R.append(el("h3",null,"最近的練習紀錄"));
+    const h=el("div","hist");
+    for(const e of store.log.slice(-15)){const p=pct(e.ok,e.n),d=el("div");d.style.height=Math.max(4,p)+"%";d.style.background=color(p);d.title=`${e.d}：${p}%（${e.ok}/${e.n}）`;d.append(el("span","num",p));h.append(d)}
+    R.append(h,el("p","muted",`共 ${store.log.length} 輪，每根長條是一輪練習的正確率。`));
+  }
+  const nav=el("div","nav"),back=el("button","btn","← 回到題目"),again=el("button","btn main","重新出題");
+  back.disabled=!list.length;back.onclick=()=>{view="q";pos=Math.min(pos,list.length-1);renderGrid();renderQ()};again.onclick=start;
+  nav.append(back,again);R.append(nav);c.append(R);
+}
+
+document.addEventListener("keydown",e=>{
+  if(view!="q"||e.target.tagName=="SELECT"||e.metaKey||e.ctrlKey||e.altKey||pos>=list.length||!list.length)return;
+  const q=list[pos],k=e.key.toUpperCase();
+  let i=q.kind=="t"&&(k=="O"||k=="X")?(k=="O"?0:1):LET.indexOf(k);if(i<0)i="123456".indexOf(k);
+  if(k.length==1&&i>=0&&i<q.o.length){q.kind=="m"?toggle(i):submit([i]);return}
+  if(e.key=="Enter"||e.key=="ArrowRight"){
+    if(document.activeElement?.classList.contains("cell"))return;
+    e.preventDefault();
+    if(q.kind=="m"&&ans[pos]==null){if(picks.size)submit([...picks]);return}
+    if(e.key=="ArrowRight"||ans[pos]!=null)go(1);
+  }
+  if(e.key=="ArrowLeft")go(-1);
+});
+// ===== 練習紀錄與趨勢 =====
+function trendOf(k,rounds){
+  const seq=rounds.filter(r=>r.t[k]).map(r=>({id:r.id,n:r.t[k][0],ok:r.t[k][1]}));
+  const sum=a=>a.reduce((x,y)=>(x.n+=y.n,x.ok+=y.ok,x),{n:0,ok:0});
+  if(seq.length<2)return{seq,state:"少",label:"資料不足"};
+  const recent=sum(seq.slice(-Math.min(3,Math.floor(seq.length/2)||1))),before=sum(seq.slice(0,seq.length-Math.min(3,Math.floor(seq.length/2)||1)));
+  const a=pct(before.ok,before.n),b=pct(recent.ok,recent.n),dlt=b-a;
+  if(before.n<2||recent.n<2)return{seq,a,b,dlt,state:"少",label:"資料不足"};
+  return{seq,a,b,dlt,state:dlt>=10?"up":dlt<=-10?"down":"flat",label:dlt>=10?`進步 +${dlt}%`:dlt<=-10?`退步 ${dlt}%`:"持平"};
+}
+function renderHistory(){
+  const c=$("card");c.textContent="";
+  const H=el("div","report");H.append(el("h2",null,"練習紀錄與趨勢"));
+  const rounds=store.log.filter(r=>r.n).sort((a,b)=>a.id-b.id),det=rounds.filter(r=>r.t);
+  if(!rounds.length){H.append(el("p","empty","還沒有練習紀錄。做完幾題後，這裡會保存每一輪的作答。"));c.append(H);return}
+  if(hsel!=null){renderRound(H,rounds.find(r=>r.id==hsel));c.append(H);return}
+
+  H.append(el("h3",null,"各主題進步／退步"));
+  if(det.length<2)H.append(el("p","muted","至少要有 2 輪含逐題紀錄的練習，才能比較進步或退步。繼續練習後這裡會出現趨勢。"));
+  const tr=Object.keys(T).map(k=>[k,trendOf(k,det)]).filter(([,v])=>v.seq.length);
+  if(tr.length){
+    const wrap=el("div","rows");
+    for(const[k,v]of tr){
+      const r=el("div","row trend"),bars=el("div","spark");
+      v.seq.slice(-12).forEach(x=>{const p=pct(x.ok,x.n),i=el("i");i.style.height=Math.max(6,p)+"%";i.style.background=color(p);i.title=`${p}%（${x.ok}/${x.n}）`;bars.append(i)});
+      const cmp=el("span","num",v.a==null?`${pct(v.seq.reduce((a,x)=>a+x.ok,0),v.seq.reduce((a,x)=>a+x.n,0))}%`:`${v.a}% → ${v.b}%`);
+      r.append(el("span",null,T[k]),bars,cmp,el("span","lv "+(v.state=="up"?"g":v.state=="down"?"b":"m"),v.label));wrap.append(r);
+    }
+    H.append(wrap,el("p","muted","長條是這個主題在每一輪的正確率（最多顯示最近 12 輪）。「之前 → 最近」比較最近幾輪和更早的練習；相差 10% 以上算進步或退步。"));
+    const ups=tr.filter(([,v])=>v.state=="up").sort((a,b)=>b[1].dlt-a[1].dlt),downs=tr.filter(([,v])=>v.state=="down").sort((a,b)=>a[1].dlt-b[1].dlt);
+    const sm=[];if(ups.length)sm.push(`進步最多：${T[ups[0][0]]}（+${ups[0][1].dlt}%）`);if(downs.length)sm.push(`退步最多：${T[downs[0][0]]}（${downs[0][1].dlt}%），建議優先回頭複習`);
+    if(sm.length)H.append(el("p",null,sm.join("；")+"。"));
+  }
+
+  H.append(el("h3",null,"整體正確率變化"));
+  const h=el("div","hist");
+  for(const r of rounds.slice(-20)){const p=pct(r.ok,r.n),d=el("div");d.style.height=Math.max(4,p)+"%";d.style.background=color(p);d.title=`${r.d}：${p}%（${r.ok}/${r.n}）`;d.append(el("span","num",p));h.append(d)}
+  H.append(h,el("p","muted",`共 ${rounds.length} 輪，保留最近 50 輪。每根長條是一輪的正確率。`));
+
+  H.append(el("h3",null,"每一輪紀錄"));
+  const ul=el("ul","rounds");
+  for(const r of rounds.slice().reverse()){
+    const li=el("li"),p=pct(r.ok,r.n),info=el("div");
+    const top=el("p");top.append(el("strong",null,r.d),` · ${r.n} 題 · `);const pr=el("b","num",p+"%");pr.style.color=color(p);top.append(pr);
+    info.append(top);
+    if(r.t){const tg=el("p","muted",Object.entries(r.t).map(([k,[n,ok]])=>`${T[k].split(" ").slice(0,2).join(" ")} ${ok}/${n}`).join("　"));info.append(tg)}
+    const b=el("button","btn","回顧");b.disabled=!r.qs;if(!r.qs)b.title="舊版紀錄沒有逐題資料";b.onclick=()=>{hsel=r.id;honlyWrong=false;renderHistory();$("card").scrollIntoView({block:"nearest"})};
+    li.append(info,b);ul.append(li);
+  }
+  H.append(ul);
+  const nav=el("div","nav"),back=el("button","btn","← 回到題目"),again=el("button","btn main","重新出題");
+  back.disabled=!list.length;back.onclick=()=>{view="q";pos=Math.min(pos,list.length-1);renderGrid();renderQ()};again.onclick=start;
+  nav.append(back,again);H.append(nav);c.append(H);
+}
+function renderRound(H,r){
+  const p=pct(r.ok,r.n);
+  H.append(el("p",null,`${r.d} 這一輪：答對 ${r.ok} / ${r.n} 題（${p}%）`));
+  const seg=el("div","seg");
+  for(const[k,lab]of[[false,`全部 ${r.qs.length} 題`],[true,`只看錯題 ${r.qs.filter(x=>!x.ok).length} 題`]]){const b=el("button",null,lab);b.setAttribute("aria-pressed",honlyWrong==k);b.onclick=()=>{honlyWrong=k;renderHistory()};seg.append(b)}
+  H.append(seg);
+  r.qs.forEach((x,i)=>{
+    if(honlyWrong&&x.ok)return;
+    const w=el("div","wq"+(x.ok?" good":""));
+    w.append(el("p","s",`${i+1}. ${T[x.t].split(" ").slice(0,2).join(" ")}${x.m?" 🐵":""}｜${x.s}`));
+    w.append(el("p",x.ok?"c":"y",(x.ok?"✓ 你的答案：":"✗ 你的答案：")+x.y));
+    if(!x.ok)w.append(el("p","c","正確答案："+x.c));
+    const e=x.e||(BYID[x.id]&&BYID[x.id].e);if(e)w.append(el("p","e",e));
+    H.append(w);
+  });
+  const nav=el("div","nav"),back=el("button","btn","← 回到練習紀錄"),retry=el("button","btn main","把這輪錯題加入練習");
+  back.onclick=()=>{hsel=null;renderHistory()};
+  const wrongIds=r.qs.filter(x=>!x.ok).map(x=>x.id);retry.disabled=!wrongIds.length;
+  retry.onclick=()=>{list=shuffle(BANK.filter(q=>wrongIds.includes(q.id))).map(instance);pos=0;ans={};picks=new Set();sid=Date.now();view="q";renderBars();$("focus").textContent=`正在重練 ${r.d} 那一輪的 ${list.length} 道錯題（計算題會換新數字）。`;renderGrid();renderCard()};
+  nav.append(back,retry);H.append(nav);
+}
+
+// ===== 自訂題目面板 =====
+{
+  const info=$("cusInfo"),errs=CUS_FILE.errs.concat(CUS_MAN.errs),parts=[];
+  if(!CUS_MANUAL)parts.push("目前只使用內建題目。要加入自己的題目，請下載範本、編輯後用「選擇檔案」載入");
+  else parts.push(`已載入自訂題目檔（${localStorage.getItem("itpm-custom-name")||"itpm-custom.txt"}）：${CUS_MAN.out.length} 題`);
+  if(CUSTOM.length)parts.push(`可用的自訂題目共 ${CUSTOM.length} 題，可在「範圍」選「✏️ 自訂題」專門練習`);
+  info.textContent=parts.join("。")+"。";
+  $("cusBadge").textContent=CUSTOM.length?`（${CUSTOM.length} 題）`:"";
+  const ul=$("cusErr");errs.slice(0,20).forEach(e=>ul.append(el("li",null,"⚠ "+e)));
+  if(errs.length>20)ul.append(el("li",null,`…還有 ${errs.length-20} 處格式問題`));
+  if(errs.length)$("cus").open=true;
+}
+function CUSTOM_MAN_COUNT(){return CUS_MAN.out.length}
+function cmsg(t,ok){const m=$("cusMsg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
+const TPL=$("tpl").textContent.replace(/^\n/,"");
+if(location.protocol=="file:")$("tplDl").hidden=false;
+$("tplDl").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+TPL],{type:"text/plain;charset=utf-8"}));a.download="itpm-custom.txt";document.body.append(a);a.click();a.remove();cmsg("已下載 itpm-custom.txt。用記事本編輯後，再用「選擇檔案」載入。",true)};
+$("tplCp").onclick=async()=>{try{await navigator.clipboard.writeText(TPL);cmsg("範本已複製。貼到記事本，存成 itpm-custom.txt（UTF-8）。",true)}catch(e){cmsg("無法自動複製，請改用下載範本。",false)}};
+$("cusFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const r=parseCustom(t,"");
+  if(!r.out.length){cmsg("這個檔案裡沒有可用的題目"+(r.errs.length?`（${r.errs.length} 處格式問題，例如：${r.errs[0]}）`:"（範例題目要先刪掉 # 才會生效）"),false);return}
+  try{localStorage.setItem("itpm-custom-text",t);localStorage.setItem("itpm-custom-name",f.name)}catch(e){}
+  cmsg(`已載入 ${r.out.length} 題`+(r.errs.length?`，另有 ${r.errs.length} 處格式問題`:"")+"。頁面將重新整理…",true);setTimeout(()=>location.reload(),900)})};
+$("cusClr").disabled=!CUS_MANUAL;
+$("cusClr").onclick=()=>{try{localStorage.removeItem("itpm-custom-text");localStorage.removeItem("itpm-custom-name")}catch(e){}cmsg("已清除自訂題目，頁面將重新整理…",true);setTimeout(()=>location.reload(),700)};
+
+// ===== 作答紀錄：匯出／匯入／重設 =====
+function recInfo(){
+  const n=Object.keys(store.h).length,t=Object.values(store.h).reduce((a,x)=>a+x[0],0);
+  $("recInfo").textContent=`目前紀錄：做過 ${n} 道不同題目、共作答 ${t} 次、錯題本 ${Object.keys(store.wrong).length} 題、練習 ${store.log.length} 輪。紀錄存在這個瀏覽器的本機儲存空間。`;
+}
+function msg(t,ok){const m=$("recMsg");m.textContent=t;m.className="msg "+(ok?"ok":"err")}
+function refresh(){if(!Array.isArray(store.kinds)||!store.kinds.length)store.kinds=["s","m","t","c"];if(!store.pick)store.pick="smart";if(scope=="wrong"&&!Object.keys(store.wrong).length)scope="all";save();view="q";recInfo();renderBars();start();try{scrollTo({top:0,behavior:"smooth"})}catch(e){}}
+$("rec").addEventListener("toggle",recInfo);
+$("expBtn").onclick=()=>{
+  const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+  $("expTxt").value=JSON.stringify({app:"itpm-quiz",v:3,exported:stamp,data:store});
+  $("cpyBtn").disabled=false;msg("已產生匯出文字，可以複製保存。",true);
+};
+$("cpyBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("expTxt").value);msg("已複製到剪貼簿。",true)}
+  catch(e){$("expTxt").select();msg("無法自動複製，文字已選取，請按 Ctrl+C（Mac：⌘+C）。",false)}
+};
+if(location.protocol=="file:")$("dlBtn").hidden=false;
+$("dlBtn").onclick=()=>{
+  if(!$("expTxt").value)$("expBtn").onclick();
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([$("expTxt").value],{type:"text/plain"}));
+  a.download="ITPM練習紀錄.txt";document.body.append(a);a.click();a.remove();
+};
+$("impFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$("impTxt").value=t;msg("已讀入檔案，請選擇合併或取代。",true)})};
+function parseImp(){
+  try{const j=JSON.parse($("impTxt").value.trim()),d=j&&j.app=="itpm-quiz"?j.data:j;
+    if(!d||typeof d.h!="object"||typeof d.wrong!="object")throw 0;
+    return{wrong:d.wrong||{},h:d.h||{},log:Array.isArray(d.log)?d.log:[],pick:d.pick||store.pick,skip:d.skip??(d.skipOk?"ok3":skipMode()),lvs:Array.isArray(d.lvs)?d.lvs:store.lvs,kinds:Array.isArray(d.kinds)&&d.kinds.length?d.kinds:store.kinds};
+  }catch(e){msg("匯入失敗：這段文字不是有效的練習紀錄，請確認是完整複製的匯出文字。",false);return null}
+}
+$("mrgBtn").onclick=()=>{
+  const d=parseImp();if(!d)return;
+  for(const[id,[n,ok]]of Object.entries(d.h)){const h=store.h[id]||(store.h[id]=[0,0]);h[0]+=n;h[1]+=ok}
+  for(const[id,c]of Object.entries(d.wrong))store.wrong[id]=Math.max(store.wrong[id]||0,c);
+  const ids=new Set(store.log.map(x=>x.id));store.log=store.log.concat(d.log.filter(x=>!ids.has(x.id))).sort((a,b)=>a.id-b.id).slice(-30);
+  save();refresh();msg("已合併匯入的紀錄。",true);
+};
+let armR=0,armX=0;
+$("rplBtn").onclick=()=>{
+  const d=parseImp();if(!d)return;
+  if(!armR){armR=1;$("rplBtn").textContent="再按一次確認取代";msg("取代會覆蓋目前所有紀錄。",false);setTimeout(()=>{armR=0;$("rplBtn").textContent="取代目前紀錄"},5000);return}
+  armR=0;$("rplBtn").textContent="取代目前紀錄";store=d;save();refresh();msg("已用匯入的紀錄取代目前紀錄。",true);
+};
+$("rstBtn").onclick=()=>{
+  const b=$("rstBtn");
+  if(!armX){armX=1;b.classList.add("arm");b.textContent="再按一次確認刪除（無法復原）";msg("重設會刪除所有作答紀錄與錯題本。",false);setTimeout(()=>{armX=0;b.classList.remove("arm");b.textContent="重設所有紀錄"},5000);return}
+  armX=0;b.classList.remove("arm");b.textContent="重設所有紀錄";
+  store={wrong:{},h:{},log:[],pick:store.pick,kinds:store.kinds,skip:skipMode(),lvs:store.lvs};refresh();msg("已重設，所有紀錄都清除了，已重新出題。",true);
+};
+recInfo();
+start();
+}
+</script>
+<div id="swUpd" style="display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;background:#2b2d33;color:#fff;padding:12px 18px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer">有新版題庫，點這裡更新</div>
+<script>
+if("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+  addEventListener("load",()=>{
+    navigator.serviceWorker.register("sw.js").then(reg=>{
+      const show=w=>{const b=document.getElementById("swUpd");b.style.display="block";b.onclick=()=>w.postMessage("skipWaiting")};
+      if(reg.waiting&&navigator.serviceWorker.controller)show(reg.waiting);
+      reg.addEventListener("updatefound",()=>{const w=reg.installing;w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)show(w)})});
+      setInterval(()=>reg.update(),60*60*1000);
+    }).catch(()=>{});
+    let r=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!r){r=true;location.reload()}});
+  });
+}
+</script>
+</body>
+</html>
